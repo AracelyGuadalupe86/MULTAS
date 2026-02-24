@@ -1,0 +1,99 @@
+.mt-altura{
+    margin-top: -25px;
+}
+
+
+.icono{
+    font-size: .8rem;
+}
+
+.resalta{
+    background: rgba(2, 121, 219, 0.2);
+}
+
+.tam {
+    margin: auto;
+    width: 800px;
+}
+
+table.mitabla {
+    border-collapse: collapse;
+    border: 1px solid rgb(19, 18, 18);
+    font-size: 12px;
+}
+
+table.mitabla td {
+    padding: 5px 10px;
+}
+
+.imagen {
+    width: 239px;
+    text-align: justify;
+    float: left;
+
+}
+
+.info {
+    width: 557px;
+    float: right;
+}
+
+.formatoText {
+    line-height: 5px;
+}
+
+.borde {
+    border-top: 1px solid rgb(19, 18, 18);
+    border-right: 1px solid rgb(19, 18, 18);
+    border-left: 1px solid rgb(19, 18, 18);
+}
+th{
+    padding:2px
+}
+
+@media print {
+   
+    .tam {
+        margin: auto;
+        width: 800px;
+    }
+    table.mitabla {
+        border-collapse: collapse;
+        border: 1px solid rgb(19, 18, 18);
+        font-size: 12px;
+    }
+
+    table.mitabla td {
+        padding: 3px;
+    }
+
+    .imagen {
+        width: 239px;
+        text-align: justify;
+        float: left;
+
+    }
+
+    .info {
+        width: 557px;
+        float: right;
+    }
+
+    .formatoText {
+        line-height: 5px;
+    }
+
+    .borde {
+        border-top: 1px solid rgb(19, 18, 18);
+        border-right: 1px solid rgb(19, 18, 18);
+        border-left: 1px solid rgb(19, 18, 18);
+    }
+    th{
+        padding:5px
+    }
+}
+
+.btn-borde{
+    /*border-end-end-radius: 50%;*/
+    border-radius: 0px  15% 15% 0px;
+}

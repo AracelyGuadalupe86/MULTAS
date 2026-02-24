@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Rápido</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+</head>
+<body>
+    <h1>Test de Cálculo de Multas</h1>
+    
+    <div>
+        <label>Fecha de Vencimiento:</label>
+        <input type="date" id="fecha_lim_dev" onchange="diff_fechas()">
+    </div>
+    
+    <div>
+        <label>Fecha de Devolución:</label>
+        <input type="text" id="fecha_dev" value="10/02/2026" readonly>
+    </div>
+    
+    <div>
+        <label>Días de Atraso:</label>
+        <input type="text" id="dias_retraso" readonly>
+    </div>
+    
+    <div>
+        <label>Tipo de Personal:</label>
+        <select id="tipo_personal" onchange="calcularPrecio()">
+            <option value="">-- Seleccionar --</option>
+            <option value="alumno">Alumno</option>
+            <option value="profesor">Profesor</option>
+            <option value="administrativo">Administrativo</option>
+        </select>
+    </div>
+    
+    <div>
+        <label>Monto:</label>
+        <input type="text" id="monto_numero" readonly>
+    </div>
+    
+    <div>
+        <label>Monto en letras:</label>
+        <input type="text" id="monto_texto" readonly>
+    </div>
+    
+    <button onclick="probarCalculo()">Probar Cálculo</button>
+    <button onclick="verificarEstado()">Ver Estado</button>
+    
+    <script>
+        // Funciones del sistema
+        function diff_fechas() {
+            let fecha_lim_dev = document.getElementById("fecha_lim_dev").value;
+            let fecha_dev = document.getElementById("fecha_dev").value;
+            
+            console.log('=== diff_fechas() ===');
+            console.log('Fecha límite:', fecha_lim_dev);
+            console.log('Fecha devolución:', fecha_dev);
+            
+            if (!fecha_lim_dev || !fecha_dev) {
+                document.getElementById("dias_retraso").value = 'Error';
+                notificacion('Debe seleccionar fecha de vencimiento', 'error');
+                return;
+            }
+            
+            fecha_dev = fecha_dev.split('/');
+            let fechaInicio = fecha_dev[2] + '-' + fecha_dev[1] + '-' + fecha_dev[0];
+
+            let fecha1 = moment(fechaInicio);
+            let fecha2 = moment(fecha_lim_dev);
+            let dias = fecha1.diff(fecha2, 'days');
+            
+            console.log('Días calculados:', dias);
+            
+            if (dias >= 0) {
+                document.getElementById("dias_retraso").value = dias;
+                calcularPrecio();
+            } else {
+                document.getElementById("dias_retraso").value = 'Error';
+                notificacion('Días inválidos', 'error');
+            }
+        }
+        
+        function calcularPrecio() {
+            let personal = document.getElementById("tipo_personal").value;
+            let dias = document.getElementById("dias_retraso").value;
+            
+            console.log('=== calcularPrecio() ===');
+            console.log('Personal:', personal);
+            console.log('Días:', dias);
+            
+            if (!personal || dias === 'Error' || parseInt(dias) <= 0) {
+                console.log('Datos inválidos');
+                return;
+            }
+            
+            // Simular precio
+            let precio_unitario = 10; // $10 por día
+            let precio_total = dias * precio_unitario;
+            
+            console.log('Precio total:', precio_total);
+            
+            document.getElementById("monto_numero").value = "$" + precio_total.toFixed(2);
+            document.getElementById("monto_texto").value = convertirALetras(precio_total) + " PESOS";
+            
+            notificación('Cálculo completado', 'success');
+        }
+        
+        function convertirALetras(num) {
+            const unidades = ['CERO', 'UNO', 'DOS', 'TRES', 'CUATRO', 'CINCO', 'SEIS', 'SIETE', 'OCHO', 'NUEVE', 'DIEZ'];
+            if (num <= 10) return unidades[num];
+            if (num <= 19) return 'DIECI' + (num > 10 ? ' ' + unidades[num - 10] : '');
+            if (num <= 99) return (Math.floor(num / 10) === 2 ? 'VEINTE' : Math.floor(num / 10) === 3 ? 'TREINTA' : Math.floor(num / 10) === 4 ? 'CUARENTA' : Math.floor(num / 10) === 5 ? 'CINCUENTA' : 'SESENTA') + (num % 10 > 0 ? ' Y ' + unidades[num % 10] : '');
+            return num + ' PESOS';
+        }
+        
+        function notificación(msg, type) {
+            console.log(`[${type}] ${msg}`);
+            if (typeof toastr !== 'undefined') {
+                if (type === 'success') toastr.success(msg);
+                else if (type === 'error') toastr.error(msg);
+            }
+        }
+        
+        function probarCalculo() {
+            document.getElementById("fecha_lim_dev").value = "2026-02-05";
+            document.getElementById("tipo_personal").value = "alumno";
+            diff_fechas();
+        }
+        
+        function verificarEstado() {
+            console.log('=== ESTADO ===');
+            console.log('Fecha límite:', document.getElementById("fecha_lim_dev").value);
+            console.log('Días:', document.getElementById("dias_retraso").value);
+            console.log('Personal:', document.getElementById("tipo_personal").value);
+            console.log('Monto:', document.getElementById("monto_numero").value);
+        }
+    </script>
+</body>
+</html>

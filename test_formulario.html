@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Formulario Multas</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Toastr CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet">
+    
+    <!-- Select2 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
+    
+    <style>
+        body {
+            background: #f8f9fa;
+            padding: 20px;
+        }
+        .card {
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+        }
+        .form-control:focus {
+            border-color: #4e73df;
+            box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+        }
+        .btn-primary {
+            background-color: #4e73df;
+            border-color: #4e73df;
+        }
+        .btn-primary:hover {
+            background-color: #2e59d9;
+            border-color: #2653d4;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-plus-circle"></i> Test Formulario de Multas
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="multasform" novalidate>
+                            <!-- Sección de Fechas -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <h6 class="text-primary font-weight-bold mb-3">
+                                        <i class="fas fa-calendar"></i> 1. Información de Fechas
+                                    </h6>
+                                </div>
+                                <div class="col-md-4 form-group">
+                                    <label for="fecha_lim_dev" class="font-weight-bold">
+                                        <i class="fas fa-calendar-alt text-warning"></i> Fecha de Vencimiento <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="date" name="fecha_lim_dev" id="fecha_lim_dev" class="form-control" onchange="diff_fechas()" required>
+                                    <div class="invalid-feedback">Seleccione una fecha de vencimiento.</div>
+                                </div>
+                                <div class="col-md-4 form-group">
+                                    <label for="fecha_dev" class="font-weight-bold">
+                                        <i class="fas fa-calendar-check text-primary"></i> Fecha de Devolución
+                                    </label>
+                                    <input type="text" value="10/02/2026" name="fecha_dev" id="fecha_dev" class="form-control bg-light" disabled>
+                                </div>
+                                <div class="col-md-4 form-group">
+                                    <label for="dias_retraso" class="font-weight-bold">
+                                        <i class="fas fa-hourglass-end text-info"></i> Días de Atraso
+                                    </label>
+                                    <input type="text" name="dias_retraso" id="dias_retraso" class="form-control bg-light font-weight-bold" disabled />
+                                </div>
+                            </div>
+
+                            <!-- Sección de Personal y Material -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <h6 class="text-primary font-weight-bold mb-3">
+                                        <i class="fas fa-user-check"></i> 2. Tipo de Personal y Material
+                                    </h6>
+                                </div>
+                                <div class="col-md-6 form-group">
+                                    <label for="tipo_personal" class="font-weight-bold">
+                                        <i class="fas fa-user-tag text-info"></i> Tipo de Personal <span class="text-danger">*</span>
+                                    </label>
+                                    <select name="tipo_personal" id="tipo_personal" class="form-control select2" onchange="calcularPrecio()" required>
+                                        <option disabled selected value="">-- Seleccionar tipo --</option>
+                                        <option value="alumno">👨‍🎓 Alumno</option>
+                                        <option value="profesor">👨‍🏫 Profesor</option>
+                                        <option value="administrativo">💼 Administrativo</option>
+                                    </select>
+                                    <div class="invalid-feedback">Seleccione el tipo de personal.</div>
+                                </div>
+                                <div class="col-md-6 form-group">
+                                    <label for="etiqueta" class="font-weight-bold">
+                                        <i class="fas fa-book text-primary"></i> Tipo de Material <span class="text-danger">*</span>
+                                    </label>
+                                    <select name="etiqueta" id="etiqueta" class="form-control select2" required>
+                                        <option disabled selected value="">-- Seleccionar material --</option>
+                                        <option value="1">📚 Libro</option>
+                                        <option value="2">📖 Revista</option>
+                                        <option value="3">💻 CD/DVD</option>
+                                    </select>
+                                    <div class="invalid-feedback">Seleccione el tipo de material.</div>
+                                </div>
+                            </div>
+
+                            <!-- Sección de Monto -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <h6 class="text-primary font-weight-bold mb-3">
+                                        <i class="fas fa-dollar-sign"></i> 3. Monto de la Multa
+                                    </h6>
+                                </div>
+                                <div class="col-md-6 form-group">
+                                    <label for="monto_numero" class="font-weight-bold">
+                                        <i class="fas fa-money-bill-wave text-success"></i> Monto Total
+                                    </label>
+                                    <input type="text" name="monto_numero" id="monto_numero" class="form-control bg-light font-weight-bold" readonly value="$0.00">
+                                </div>
+                                <div class="col-md-6 form-group">
+                                    <label for="monto_texto" class="font-weight-bold">
+                                        <i class="fas fa-file-alt text-info"></i> Monto en Letras
+                                    </label>
+                                    <input type="text" name="monto_texto" id="monto_texto" class="form-control bg-light" readonly>
+                                </div>
+                            </div>
+
+                            <!-- Botones de acción -->
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="d-flex justify-content-between gap-2">
+                                        <button type="button" class="btn btn-info" onclick="verificarEstado()">
+                                            <i class="fas fa-search"></i> Ver Estado
+                                        </button>
+                                        <button type="button" class="btn btn-warning" onclick="probarCalculo()">
+                                            <i class="fas fa-play"></i> Probar Cálculo
+                                        </button>
+                                        <button type="button" class="btn btn-secondary" onclick="limpiarCampos()">
+                                            <i class="fas fa-eraser"></i> Limpiar
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+    
+    <script>
+        // Inicializar Select2
+        $(document).ready(function() {
+            $('.select2').select2({
+                theme: 'bootstrap-5',
+                width: '100%'
+            });
+        });
+
+        // Función de notificación
+        function notificacion(msg, err) {
+            toastr.options.progressBar = true;
+            toastr.options.closeMethod = 'slideUp';
+            toastr.options.closeDuration = 300;
+            toastr.options.closeEasing = 'swing';
+            if (err == "success") {
+                toastr.success(msg, 'Correcto');
+            } else if (err == "error") {
+                toastr.error(msg, 'Error');
+            } else if (err == "advertencia") {
+                toastr.warning(msg, 'Advertencia');
+            }
+        }
+
+        // Función de cálculo de días
+        function diff_fechas() {
+            let fecha_lim_dev = document.getElementById("fecha_lim_dev").value;
+            let fecha_dev = document.getElementById("fecha_dev").value;
+            
+            console.log('=== INICIANDO diff_fechas() ===');
+            console.log('Fecha límite:', fecha_lim_dev);
+            console.log('Fecha devolución:', fecha_dev);
+            
+            // Validar que la fecha de vencimiento exista
+            if (!fecha_lim_dev) {
+                document.getElementById("dias_retraso").value = '';
+                notificacion('Debe seleccionar fecha de vencimiento', 'error');
+                return;
+            }
+            
+            // Validar que la fecha de devolución exista
+            if (!fecha_dev) {
+                document.getElementById("dias_retraso").value = '';
+                notificacion('No hay fecha de devolución', 'error');
+                return;
+            }
+            
+            // Convertir fechas a formato moment
+            let fecha_dev_parts = fecha_dev.split('/');
+            let fecha_dev_formatted = fecha_dev_parts[2] + '-' + fecha_dev_parts[1] + '-' + fecha_dev_parts[0];
+            
+            let fecha1 = moment(fecha_dev_formatted);
+            let fecha2 = moment(fecha_lim_dev);
+            let dias = fecha1.diff(fecha2, 'days');
+            
+            console.log('Fecha devolución formateada:', fecha_dev_formatted);
+            console.log('Fecha límite:', fecha_lim_dev);
+            console.log('Días calculados:', dias);
+            
+            if (dias >= 0) {
+                document.getElementById("dias_retraso").value = dias;
+                console.log('Días de retraso establecidos:', dias);
+                
+                // Limpiar campos de monto antes de recalcular
+                document.getElementById("monto_numero").value = "$0.00";
+                document.getElementById("monto_texto").value = "";
+                
+                // Disparar cálculo de precio automáticamente
+                calcularPrecio();
+            } else {
+                document.getElementById("dias_retraso").value = 'Error';
+                notificacion('La fecha de devolución debe ser posterior a la fecha de vencimiento', 'error');
+                // Limpiar campos de monto
+                document.getElementById("monto_numero").value = "$0.00";
+                document.getElementById("monto_texto").value = "";
+            }
+        }
+
+        // Función de cálculo de precio
+        function calcularPrecio() {
+            let personal = document.getElementById("tipo_personal").value;
+            let dias = document.getElementById("dias_retraso").value;
+            
+            console.log('=== INICIANDO calcularPrecio() ===');
+            console.log('Personal:', personal);
+            console.log('Días:', dias);
+            
+            // Validar que tengamos días válidos y tipo de personal
+            if (!personal || personal === '' || personal === null) {
+                console.log('No hay tipo de personal seleccionado');
+                return;
+            }
+            
+            if (dias === 'Error' || dias === '' || dias === null || parseInt(dias) <= 0) {
+                console.log('Días no válidos:', dias);
+                return;
+            }
+            
+            // Simular precio (en el sistema real se obtiene de la BD)
+            let precio_unitario = 10; // $10 por día
+            let precio_total = dias * precio_unitario;
+            
+            console.log('Precio unitario:', precio_unitario);
+            console.log('Precio total calculado:', precio_total);
+            
+            // Formatear precio
+            const formatter = new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 2
+            });
+            
+            document.getElementById("monto_numero").value = formatter.format(precio_total);
+            document.getElementById("monto_texto").value = convertirALetras(precio_total) + " PESOS";
+            
+            notificación('Cálculo completado', 'success');
+        }
+
+        // Función simple de conversión a letras
+        function convertirALetras(num) {
+            if (num <= 10) {
+                const unidades = ['CERO', 'UNO', 'DOS', 'TRES', 'CUATRO', 'CINCO', 'SEIS', 'SIETE', 'OCHO', 'NUEVE', 'DIEZ'];
+                return unidades[num];
+            } else if (num <= 20) {
+                return num + ' PESOS';
+            } else {
+                return Math.floor(num) + ' PESOS';
+            }
+        }
+
+        // Funciones de prueba
+        function probarCalculo() {
+            console.log('=== PRUEBA DE CÁLCULO ===');
+            document.getElementById("fecha_lim_dev").value = "2026-02-05";
+            document.getElementById("tipo_personal").value = "alumno";
+            diff_fechas();
+        }
+
+        function limpiarCampos() {
+            document.getElementById("dias_retraso").value = "";
+            document.getElementById("monto_numero").value = "$0.00";
+            document.getElementById("monto_texto").value = "";
+            document.getElementById("tipo_personal").value = "";
+            document.getElementById("fecha_lim_dev").value = "";
+            console.log('Campos limpiados');
+        }
+
+        function verificarEstado() {
+            console.log('=== ESTADO ACTUAL ===');
+            console.log('Fecha límite:', document.getElementById("fecha_lim_dev").value);
+            console.log('Fecha devolución:', document.getElementById("fecha_dev").value);
+            console.log('Días de retraso:', document.getElementById("dias_retraso").value);
+            console.log('Tipo personal:', document.getElementById("tipo_personal").value);
+            console.log('Monto número:', document.getElementById("monto_numero").value);
+            console.log('Monto texto:', document.getElementById("monto_texto").value);
+        }
+
+        // Hacer funciones disponibles globalmente
+        window.probarCalculo = probarCalculo;
+        window.limpiarCampos = limpiarCampos;
+        window.verificarEstado = verificarEstado;
+        window.diff_fechas = diff_fechas;
+        window.calcularPrecio = calcularPrecio;
+        window.notificacion = notificacion;
+    </script>
+</body>
+</html>

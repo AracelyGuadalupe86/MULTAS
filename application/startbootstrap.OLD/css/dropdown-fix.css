@@ -1,0 +1,80 @@
+/* Fix para dropdown del usuario en topbar */
+
+/* Asegurar que los contenedores padre permitran que el dropdown sea visible */
+#content-wrapper {
+  overflow: visible !important;
+}
+
+#content {
+  overflow: visible !important;
+  position: relative;
+}
+
+/* Permitir que el dropdown no sea cortado por containers con overflow */
+.topbar .nav-item.dropdown {
+  position: relative;
+  overflow: visible;
+  z-index: 1040;
+}
+
+.topbar .nav-item.dropdown .dropdown-toggle {
+  position: relative;
+  z-index: 1041;
+}
+
+.topbar .nav-item.dropdown .dropdown-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 2000;
+  display: none;
+  min-width: 12rem;
+  padding: 0.5rem 0;
+  margin: 0.125rem 0 0;
+  font-size: 0.85rem;
+  color: #858796;
+  text-align: left;
+  list-style: none;
+  background-color: #fff;
+  background-clip: padding-box;
+  border: 1px solid #e3e6f0;
+  border-radius: 0.35rem;
+  box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+  pointer-events: all;
+}
+
+.topbar .nav-item.dropdown .dropdown-menu.show {
+  display: block;
+}
+
+.topbar .nav-item.dropdown .dropdown-item {
+  display: block;
+  width: 100%;
+  padding: 0.5rem 1.5rem;
+  clear: both;
+  font-weight: 400;
+  color: #858796;
+  text-align: inherit;
+  white-space: nowrap;
+  background-color: transparent;
+  border: 0;
+  cursor: pointer;
+  position: relative;
+  z-index: 2001;
+}
+
+.topbar .nav-item.dropdown .dropdown-item:hover,
+.topbar .nav-item.dropdown .dropdown-item:focus {
+  color: #6e707e;
+  background-color: #eaecf4;
+}
+
+.topbar .nav-item.dropdown .dropdown-divider {
+  height: 0;
+  margin: 0.5rem 0;
+  overflow: hidden;
+  border-top: 1px solid #e3e6f0;
+  position: relative;
+  z-index: 2001;
+}
+
